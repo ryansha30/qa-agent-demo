@@ -1,0 +1,28 @@
+# One-time setup: creates the board's labels and the demo tickets.
+# Run it from the Actions tab. Running it again only adds what's missing.
+name: Set up demo tickets
+
+on:
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  seed:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      STAGE_URL_OVERRIDE: ${{ vars.STAGE_URL }}  # optional repository variable
+    steps:
+      - uses: actions/checkout@v5
+      - name: Work out the stage address
+        run: |
+          URL="${STAGE_URL_OVERRIDE:-https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/}"
+          echo "STAGE_URL=$URL" >> "$GITHUB_ENV"
+          echo "Stage: $URL"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node setup/seed.mjs

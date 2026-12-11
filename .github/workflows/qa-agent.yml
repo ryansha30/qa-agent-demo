@@ -1,0 +1,94 @@
+# The QA agent. Runs when a ticket is moved to Testing (gets the
+# "status:testing" label), or by hand from the Actions tab.
+name: QA agent
+
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Ticket number to test (the number after TRK-)
+        required: true
+
+concurrency:
+  group: qa-agent-${{ github.event.issue.number || inputs.issue }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # save regression tests and screenshots
+  issues: write     # update criteria, comment, move the ticket
+  id-token: write   # required by the Claude Code action
+
+jobs:
+  qa:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.label.name == 'status:testing' && contains(github.event.issue.labels.*.name, 'ticket'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      ISSUE: ${{ github.event.issue.number || inputs.issue }}
+      STAGE_URL_OVERRIDE: ${{ vars.STAGE_URL }}  # optional repository variable
+      # Demo values. With a real app, store these as repository secrets instead.
+      QA_USERNAME: ${{ secrets.QA_USERNAME || 'qa.agent' }}
+      QA_PASSWORD: ${{ secrets.QA_PASSWORD || 'QA-Agent-2026!' }}
+      QA_TOTP_SECRET: ${{ secrets.QA_TOTP_SECRET || 'MINITRACKERQATESTERDEMOSECRETKEY' }}
+      GH_TOKEN: ${{ github.token }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+    steps:
+      - uses: actions/checkout@v5
+      - name: Work out the stage address
+        run: |
+          URL="${STAGE_URL_OVERRIDE:-https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/}"
+          echo "STAGE_URL=$URL" >> "$GITHUB_ENV"
+          echo "Stage: $URL"
+
+      - name: Tell the ticket that QA has started
+        run: |
+          gh issue comment "$ISSUE" --body "🤖 **QA agent started on TRK-$ISSUE.** I'll test each acceptance criterion on stage and report back here in about 10 minutes. [Watch the run]($RUN_URL)"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install test tools
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Sign in to stage (password + authenticator code) and check stage is up
+        run: npx playwright test tests/smoke.spec.ts --project=chromium
+
+      - name: QA the ticket
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: |
+            You are the QA agent for Mini-Tracker. Test ticket number ${{ env.ISSUE }} on stage at ${{ env.STAGE_URL }}.
+            Follow every step in qa/QA_AGENT.md, in order, and finish all nine steps.
+          claude_args: |
+            --max-turns 120
+            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,mcp__playwright"
+            --disallowedTools "Edit(app/**),Write(app/**)"
+
+      - name: Report if the QA agent couldn't finish
+        if: failure() || cancelled()
+        run: |
+          gh issue comment "$ISSUE" --body "⚠️ **The QA agent couldn't finish this run.** The ticket was left in Testing. A person should check the [run log]($RUN_URL); if stage was down, the sign-in step will show it."
+          gh issue edit "$ISSUE" --add-label "qa:needs-human" || true
+
+      - name: Keep the test report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-trk-${{ env.ISSUE }}
+          path: |
+            qa-output/
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14

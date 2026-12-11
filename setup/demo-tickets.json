@@ -1,0 +1,52 @@
+{
+  "tickets": [
+    {
+      "title": "Demo login with authenticator code",
+      "status": "done",
+      "labels": ["epic:Platform", "type:feature", "sprint:Sprint 1", "points:3"],
+      "body": "**Testing URL:** {{STAGE_URL}}\n\n**User Story:** As a team member, I want to sign in with my password and a code from my authenticator app, so my account stays secure.\n\n**What:** A two-step sign-in page: username and password, then a 6-digit code.\n\n## Acceptance criteria\n- [x] Opening any page while signed out shows the sign-in page.\n- [x] A wrong username or password shows an error and does not move to the code step.\n- [x] A valid 6-digit code signs you in and returns you to the page you asked for.\n- [x] An invalid code shows \"That code is not valid\".\n"
+    },
+    {
+      "title": "Discussions list view",
+      "status": "in-progress",
+      "labels": ["epic:Discussions", "type:feature", "sprint:Sprint 1", "points:2"],
+      "body": "**Testing URL:** {{STAGE_URL}}discussions.html\n\n**User Story:** As a project member, I want to see all Discussions messages in one list, so I can find a conversation quickly.\n\n**What:** The Discussions home page: one row per message, plus a search box.\n\n**Design:** Discussions list, rows show badges, title, author, date, comment count and a short preview. Pinned messages come first.\n\n## Acceptance criteria\n- [ ] Each message row shows its title, author, date, comment count and a short preview of the post.\n- [ ] Typing in the search box narrows the list as you type, matching message titles and author names.\n- [ ] When nothing matches, the page shows \"Nothing in Discussions matches “<term>”\".\n- [ ] Clicking a message opens that message's page.\n"
+    },
+    {
+      "title": "Discussion page and comments",
+      "status": "in-progress",
+      "labels": ["epic:Discussions", "type:feature", "sprint:Sprint 1", "points:3"],
+      "body": "**Testing URL:** {{STAGE_URL}}discussions.html#/m/kickoff\n\n**User Story:** As a project member, I want to read a conversation and reply to a specific comment, so the discussion stays organized.\n\n**What:** The page for one conversation, with its comments and replies.\n\n**Build:**\n- Route: `discussions.html#/m/{messageId}`\n- Comments load oldest first. Replies are one level deep and show \"Reply to *name*\".\n- A new comment is added in place without reloading.\n- The Subscribers card shows who is notified, with **Don't notify me** / **Notify me again**.\n\n**Depends on:** TRK-2.\n\n## Acceptance criteria\n- [ ] The page shows badges, title, author, date, the notified count and the post. Ticket tags in the post are links.\n- [ ] A back button and breadcrumb (Discussions › title) return to the list.\n- [ ] \"Add your comment…\" opens the editor, with \"Add this comment\" (disabled while empty) and \"Cancel\". Ctrl+Enter posts.\n- [ ] Reply shows a \"Replying to <name>\" bar naming the person who wrote that comment. A posted reply shows \"Reply to <name>\".\n- [ ] A Subscribers card lists who is notified and offers \"Don't notify me\".\n"
+    },
+    {
+      "title": "Start a discussion",
+      "status": "backlog",
+      "labels": ["epic:Discussions", "type:feature", "points:3"],
+      "body": "**User Story:** As a project member, I want to start a new Discussions conversation, so I can share news with the team.\n\n## Acceptance criteria\n- [ ] \"New message\" opens a writer with a title, a category and a body.\n- [ ] Posting is disabled until the title and body are filled in.\n- [ ] A posted message appears at the top of the list (below pinned messages).\n- [ ] Cancel asks for confirmation if anything has been typed.\n"
+    },
+    {
+      "title": "Email digest",
+      "status": "backlog",
+      "labels": ["epic:Discussions", "type:feature", "points:5"],
+      "body": "**User Story:** As a subscriber, I want to be notified when someone comments, so I don't miss replies.\n\n## Acceptance criteria\n- [ ] Subscribers get a bell notification for each new comment.\n- [ ] \"Don't notify me\" stops notifications for that conversation.\n- [ ] Clicking a notification opens the comment.\n"
+    },
+    {
+      "title": "Pin and edit discussions",
+      "status": "backlog",
+      "labels": ["epic:Discussions", "type:feature", "points:2"],
+      "body": "**User Story:** As the author of a message, I want to pin, edit or delete it.\n\n## Acceptance criteria\n- [ ] Authors can edit their own message title and body.\n- [ ] Deleting asks for confirmation and offers Undo.\n- [ ] Admins can pin and unpin any message.\n"
+    },
+    {
+      "title": "Export to CSV",
+      "status": "backlog",
+      "labels": ["epic:Reporting", "type:feature", "points:5"],
+      "body": "**User Story:** As a project member, I want to upload files to the project, so everything lives in one place.\n\n## Acceptance criteria\n- [ ] Files up to 100 MB can be uploaded by drag and drop or by browsing.\n- [ ] An upload shows progress and can be cancelled.\n- [ ] Uploaded files appear in the file list with name, size, uploader and date.\n"
+    },
+    {
+      "title": "Dark mode",
+      "status": "todo",
+      "labels": ["type:feature", "sprint:Sprint 1", "points:5"],
+      "body": "**User Story:** As a team member, I want a dark theme, so the app is easier on my eyes in the evening.\n\n## Acceptance criteria\n- [ ] The moon icon in the top bar switches between light and dark themes.\n- [ ] The choice is remembered the next time I sign in.\n- [ ] All text stays readable in the dark theme.\n"
+    }
+  ]
+}

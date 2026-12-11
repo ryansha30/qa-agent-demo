@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kanban Board - Mini-Tracker</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M5 6 L12 18 L19 6%22 stroke=%22%235b5fc7%22 stroke-width=%223%22 fill=%22none%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/mini-tracker.css">
+</head>
+<body class="board-page">
+  <main id="board-root" aria-label="Kanban board">
+    <p class="loading">Loading board…</p>
+  </main>
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="drawer" class="drawer" aria-label="Task details" hidden></aside>
+  <dialog id="settings-dialog" class="settings-dialog"></dialog>
+  <script type="module" src="js/board.js"></script>
+</body>
+</html>

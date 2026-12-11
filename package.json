@@ -1,0 +1,17 @@
+{
+  "name": "qa-agent-demo",
+  "version": "1.0.0",
+  "description": "Mini-Tracker: a sandbox showing an AI agent doing QA on tickets with Playwright",
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "test": "playwright test",
+    "test:smoke": "playwright test tests/smoke.spec.ts",
+    "totp": "node qa/totp.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "otpauth": "^9.6.0"
+  },
+  "private": true,
+  "type": "module"
+}

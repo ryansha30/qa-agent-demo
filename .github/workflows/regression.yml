@@ -1,0 +1,51 @@
+# Reruns every saved test (smoke tests plus everything the QA agent wrote)
+# after each deploy of stage, every night, or by hand.
+name: Regression tests
+
+on:
+  workflow_run:
+    workflows: [Deploy stage]
+    types: [completed]
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      STAGE_URL_OVERRIDE: ${{ vars.STAGE_URL }}  # optional repository variable
+      QA_USERNAME: ${{ secrets.QA_USERNAME || 'qa.agent' }}
+      QA_PASSWORD: ${{ secrets.QA_PASSWORD || 'QA-Agent-2026!' }}
+      QA_TOTP_SECRET: ${{ secrets.QA_TOTP_SECRET || 'MINITRACKERQATESTERDEMOSECRETKEY' }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Work out the stage address
+        run: |
+          URL="${STAGE_URL_OVERRIDE:-https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/}"
+          echo "STAGE_URL=$URL" >> "$GITHUB_ENV"
+          echo "Stage: $URL"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Wait for the new stage version to go live
+        if: github.event_name == 'workflow_run'
+        run: sleep 45
+      - name: Run all tests against stage
+        run: npx playwright test --project=chromium
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-report
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14

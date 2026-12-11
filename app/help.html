@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Help - Mini-Tracker</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M5 6 L12 18 L19 6%22 stroke=%22%235b5fc7%22 stroke-width=%223%22 fill=%22none%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/mini-tracker.css">
+</head>
+<body class="help-page">
+  <main class="help">
+    <p><a href="board.html">← Back to the board</a></p>
+    <h1>About this demo</h1>
+    <p>Mini-Tracker is a small stand-in for a real project tool, built to show an AI agent doing QA.
+      Tickets live in this repository's GitHub issues. When a ticket moves to <strong>Testing</strong>,
+      a QA agent logs in to this site, tests each acceptance criterion with Playwright, and reports back on the ticket.</p>
+
+    <h2>Demo accounts</h2>
+    <p>Logging in takes a password and then a 6-digit code from an authenticator app, like a real company login.
+      Everything here is demo-only and protects nothing.</p>
+    <table class="accounts">
+      <thead><tr><th>Who</th><th>Username</th><th>Password</th><th>Authenticator key</th></tr></thead>
+      <tbody id="accounts"></tbody>
+    </table>
+
+    <h2>Getting a code</h2>
+    <ol>
+      <li><strong>With your phone:</strong> in Microsoft Authenticator (or Google Authenticator), choose
+        <em>Add account → Other account → Enter code manually</em>, and type the authenticator key above.</li>
+      <li><strong>Without a phone:</strong> in your Codespace terminal, run <code>node qa/totp.mjs demo.admin</code>.</li>
+    </ol>
+    <p>The QA agent gets its codes the same way, from its own key, which is how a real test account with MFA can be automated.</p>
+  </main>
+  <script type="module">
+    import { CONFIG } from './js/config.js';
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    document.getElementById('accounts').innerHTML = CONFIG.users.map((u) =>
+      `<tr><td>${esc(u.displayName)}</td><td><code>${esc(u.username)}</code></td><td><code>${esc(u.password)}</code></td><td><code>${esc(u.totpSecret)}</code></td></tr>`).join('');
+  </script>
+</body>
+</html>

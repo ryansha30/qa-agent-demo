@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.87",
+        "--headless",
+        "--isolated",
+        "--browser", "chrome",
+        "--viewport-size", "1440x900",
+        "--storage-state", ".auth/qa-agent.json",
+        "--output-dir", "qa-output"
+      ]
+    }
+  }
+}
