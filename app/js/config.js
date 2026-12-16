@@ -30,7 +30,7 @@ export const CONFIG = {
   // commit, and wait a minute for stage to redeploy.
   // ---------------------------------------------------------------
   bugs: {
-    replyShowsWrongName: false,
+    replyShowsWrongName: true,
   },
 };
 
